@@ -70,13 +70,13 @@ export default function SortableList<T>({
             dragIdx === idx ? "opacity-30 scale-95" : ""
           } ${
             overIdx === idx && dragIdx !== idx
-              ? "border-t-2 border-indigo-500"
+              ? "border-t-2"
               : ""
           }`}
           style={{
             background: "var(--background)",
             borderTopColor:
-              overIdx === idx && dragIdx !== idx ? undefined : "transparent",
+              overIdx === idx && dragIdx !== idx ? "var(--primary)" : "transparent",
             borderTopWidth: overIdx === idx && dragIdx !== idx ? 2 : 1,
             borderBottomWidth: 1,
             borderBottomColor: "var(--border)",
@@ -90,13 +90,13 @@ export default function SortableList<T>({
           >
             <GripVertical size={14} />
           </span>
-          <span className="text-sm truncate flex-1" style={{ color: "var(--foreground)" }}>
+          <span className="text-sm truncate flex-1" style={{ color: "var(--text-primary)" }}>
             {getLabel(item)}
           </span>
           {onEdit && (
             <button
               onClick={() => onEdit(idx)}
-              className="p-1 rounded text-gray-400 hover:text-indigo-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex-shrink-0"
+              className="p-1 rounded text-gray-400 hover:text-blue-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex-shrink-0"
             >
               <Edit3 size={14} />
             </button>

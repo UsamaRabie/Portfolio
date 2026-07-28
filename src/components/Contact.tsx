@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, Mail, Phone, Send, Sparkles, MessageCircle } from "lucide-react";
+import { MapPin, Mail, Phone, Send, Sparkles, MessageCircle, CheckCircle, XCircle } from "lucide-react";
 
 interface ContactProps {
   email: string;
   phone: string;
   location: string;
+  freelance?: string;
 }
 
-export default function Contact({ email, phone, location }: ContactProps) {
+export default function Contact({ email, phone, location, freelance }: ContactProps) {
   const [form, setForm] = useState({ name: "", message: "" });
   const [sent, setSent] = useState(false);
 
@@ -26,10 +27,10 @@ export default function Contact({ email, phone, location }: ContactProps) {
     setTimeout(() => setSent(false), 3000);
   };
 
+  const isAvailable = freelance?.toLowerCase() === "available";
+
   return (
     <section id="contact" className="py-24 relative" style={{ background: "var(--surface)" }}>
-      <div className="absolute bottom-0 right-0 w-80 h-80 bg-indigo-500/5 rounded-full blur-[120px]" />
-
       <div className="section-container">
         <div className="section-header">
           <h2>
@@ -41,22 +42,47 @@ export default function Contact({ email, phone, location }: ContactProps) {
 
         <div className="grid lg:grid-cols-5 gap-8 max-w-5xl mx-auto">
           <div className="lg:col-span-2 space-y-5">
+            {freelance && (
+              <div
+                className="flex items-center gap-3 p-4 rounded-xl"
+                style={{ background: "var(--card)", border: "1px solid var(--border)" }}
+              >
+                {isAvailable ? (
+                  <CheckCircle size={20} style={{ color: "var(--success)" }} />
+                ) : (
+                  <XCircle size={20} style={{ color: "var(--muted)" }} />
+                )}
+                <div>
+                  <p className="text-sm font-semibold" style={{ color: isAvailable ? "var(--success)" : "var(--muted)" }}>
+                    {isAvailable ? "Available for freelance" : "Currently unavailable"}
+                  </p>
+                  <p className="text-xs" style={{ color: "var(--muted)" }}>Freelance status</p>
+                </div>
+              </div>
+            )}
+
             {[
-              { icon: MapPin, label: "Location", value: location, color: "from-indigo-500/10 to-purple-500/10", iconColor: "text-indigo-400" },
-              { icon: Mail, label: "Email", value: email, color: "from-purple-500/10 to-pink-500/10", iconColor: "text-purple-400" },
-              { icon: MessageCircle, label: "WhatsApp", value: phone, color: "from-green-500/10 to-emerald-500/10", iconColor: "text-green-400" },
+              { icon: MapPin, label: "Location", value: location, href: null },
+              { icon: Mail, label: "Email", value: email, href: `mailto:${email}` },
+              { icon: MessageCircle, label: "WhatsApp", value: phone, href: `https://wa.me/${waNumber}` },
             ].map((item) => (
               <div
                 key={item.label}
-                className="flex items-start gap-4 p-5 rounded-xl card-hover"
-                style={{ background: "var(--card)", border: "1px solid var(--border)" }}
+                className="flex items-start gap-4 p-5 rounded-xl"
+                style={{ background: "var(--card)", border: "1px solid var(--border)", boxShadow: "var(--shadow-xs)" }}
               >
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center flex-shrink-0`}>
-                  <item.icon size={20} className={item.iconColor} />
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "var(--primary-light)" }}>
+                  <item.icon size={20} style={{ color: "var(--primary)" }} />
                 </div>
                 <div>
-                  <p className="text-xs font-medium mb-0.5" style={{ color: "var(--text-muted)" }}>{item.label}</p>
-                  <p className="text-sm font-semibold" style={{ color: "var(--heading)" }}>{item.value}</p>
+                  <p className="text-xs font-medium mb-0.5" style={{ color: "var(--muted)" }}>{item.label}</p>
+                  {item.href ? (
+                    <a href={item.href} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold hover:underline" style={{ color: "var(--text-primary)" }}>
+                      {item.value}
+                    </a>
+                  ) : (
+                    <p className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>{item.value}</p>
+                  )}
                 </div>
               </div>
             ))}
@@ -65,50 +91,58 @@ export default function Contact({ email, phone, location }: ContactProps) {
           <div className="lg:col-span-3">
             <form
               onSubmit={handleSubmit}
-              className="p-6 md:p-8 rounded-2xl relative overflow-hidden"
+              className="p-6 md:p-8 rounded-2xl relative"
               style={{ background: "var(--card)", border: "1px solid var(--border)" }}
             >
-              <div className="absolute -top-10 -right-10 w-40 h-40 bg-gradient-to-br from-indigo-500/5 to-cyan-500/5 rounded-full blur-[60px]" />
-
-              <div className="relative space-y-5">
+              <div className="space-y-5">
                 <div className="flex items-center gap-3 mb-2">
-                  <MessageCircle size={20} className="text-green-400" />
-                  <p className="text-sm font-medium" style={{ color: "var(--text-muted)" }}>
+                  <MessageCircle size={20} style={{ color: "var(--success)" }} />
+                  <p className="text-sm font-medium" style={{ color: "var(--muted)" }}>
                     Messages will be sent via WhatsApp
                   </p>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--heading)" }}>
-                    Your Name
-                  </label>
+                <div className="floating-label-group">
                   <input
                     type="text"
                     required
                     value={form.name}
                     onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                    className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all focus:ring-2 focus:ring-indigo-500/50"
-                    style={{ background: "var(--background)", border: "1px solid var(--border)", color: "var(--foreground)" }}
-                    placeholder="John Doe"
+                    className="w-full px-4 pb-2 pt-6 rounded-xl text-sm outline-none transition-all focus-ring"
+                    style={{ background: "var(--background)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
+                    placeholder=" "
                   />
+                  <label>Your Name</label>
                 </div>
-                <div>
-                  <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--heading)" }}>
-                    Message
-                  </label>
+
+                <div className="floating-label-group">
                   <textarea
                     required
                     rows={5}
                     value={form.message}
                     onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
-                    className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all focus:ring-2 focus:ring-indigo-500/50 resize-none"
-                    style={{ background: "var(--background)", border: "1px solid var(--border)", color: "var(--foreground)" }}
-                    placeholder="Tell me about your project..."
+                    className="w-full px-4 pb-2 pt-6 rounded-xl text-sm outline-none transition-all resize-none focus-ring"
+                    style={{ background: "var(--background)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
+                    placeholder=" "
                   />
+                  <label>Message</label>
                 </div>
+
                 <button
                   type="submit"
-                  className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-green-500 to-emerald-500 text-white font-medium hover:shadow-lg hover:shadow-green-500/25 transition-all duration-300"
+                  className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-white font-medium transition-all duration-200"
+                  style={{
+                    background: "var(--success)",
+                    boxShadow: "var(--shadow-sm)",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = "translateY(-1px)";
+                    e.currentTarget.style.boxShadow = "var(--shadow-md)";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = "translateY(0)";
+                    e.currentTarget.style.boxShadow = "var(--shadow-sm)";
+                  }}
                 >
                   {sent ? (
                     <><Sparkles size={16} /> Sent via WhatsApp!</>

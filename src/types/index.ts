@@ -28,6 +28,12 @@ export interface ResumeSection {
   items: ResumeItem[];
 }
 
+export interface Highlight {
+  icon: string;
+  value: string;
+  label: string;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -37,6 +43,10 @@ export interface Project {
   demoUrl: string;
   githubUrl: string;
   icon?: string;
+  technologies?: string[];
+  pinned?: boolean;
+  year?: string;
+  status?: string;
 }
 
 export interface ContactInfo {
@@ -59,10 +69,14 @@ export interface PortfolioData {
     bio: string;
     profileImage: string;
     cvUrl: string;
+    education?: string;
+    languages?: string[];
+    role?: string;
   };
   social: SocialLink[];
   activities: string[];
   facts: Fact[];
+  highlights?: Highlight[];
   skills: Skill[];
   skillCategories?: string[];
   resume: {

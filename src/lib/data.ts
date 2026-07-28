@@ -2,10 +2,28 @@ import { get, ref, set } from "firebase/database";
 import { getDatabase } from "firebase/database";
 import { getFirebaseApp } from "./firebase";
 import { PortfolioData } from "@/types";
-import defaultData from "@/data/portfolio.json";
 
 export function getDefaultData(): PortfolioData {
-  return defaultData as PortfolioData;
+  return {
+    personal: {
+      name: "", title: "", subtitle: [], email: "", phone: "",
+      location: "", birthday: "", degree: "", freelance: "",
+      bio: "", profileImage: "", cvUrl: "", education: "",
+      languages: [], role: "",
+    },
+    social: [],
+    activities: [],
+    facts: [],
+    highlights: [],
+    skills: [],
+    resume: {
+      summary: { title: "", items: [] },
+      education: { title: "", items: [] },
+      experience: { title: "", items: [] },
+    },
+    projects: [],
+    contact: { email: "", phone: "", location: "" },
+  };
 }
 
 const DATA_PATH = "portfolio/data";

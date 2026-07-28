@@ -1,10 +1,15 @@
 "use client";
 
 import { PortfolioData } from "@/types";
-import { GraduationCap, Briefcase, Dot } from "lucide-react";
+import { GraduationCap, Briefcase, Dot, Sparkles } from "lucide-react";
 
 interface ResumeProps {
   resume: PortfolioData["resume"];
+}
+
+function isCurrent(period: string): boolean {
+  const lower = period.toLowerCase();
+  return lower.includes("present") || lower.includes("current") || lower.includes("now");
 }
 
 export default function Resume({ resume }: ResumeProps) {
@@ -19,104 +24,129 @@ export default function Resume({ resume }: ResumeProps) {
           <p>Seeking a position as a highly effective member where I can improve my knowledge and experience</p>
         </div>
 
-        <div className="max-w-4xl mx-auto mb-14">
-          <div
-            className="p-6 md:p-8 rounded-2xl relative overflow-hidden"
-            style={{ background: "var(--card)", border: "1px solid var(--border)" }}
-          >
-            <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/5 rounded-full blur-[60px]" />
-            <h3 className="text-lg font-bold mb-4" style={{ color: "var(--heading)" }}>
-              {resume.summary.title}
-            </h3>
-            <div className="space-y-2 text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
-              {resume.summary.items.map((item, i) => (
-                <p key={i}>{item}</p>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
-          <div>
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500/10 to-cyan-500/10 flex items-center justify-center">
-                <GraduationCap size={20} className="text-indigo-400" />
+        {resume.summary.items.length > 0 && (
+          <div className="max-w-4xl mx-auto mb-14">
+            <div
+              className="p-6 md:p-8 rounded-2xl relative"
+              style={{ background: "var(--card)", border: "1px solid var(--border)" }}
+            >
+              {resume.summary.title && (
+                <h3 className="text-lg font-bold mb-4" style={{ color: "var(--text-primary)" }}>
+                  {resume.summary.title}
+                </h3>
+              )}
+              <div className="space-y-2 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                {resume.summary.items.map((item, i) => (
+                  <p key={i}>{item}</p>
+                ))}
               </div>
-              <h3 className="text-xl font-bold" style={{ color: "var(--heading)" }}>
-                {resume.education.title}
-              </h3>
-            </div>
-            <div className="relative pl-8 space-y-8">
-              <div className="absolute left-[15px] top-2 bottom-0 w-[2px] bg-gradient-to-b from-indigo-400 via-cyan-400 to-transparent" />
-              {resume.education.items.map((item, i) => (
-                <div key={i} className="relative">
-                  <div className="absolute -left-8 top-1 w-4 h-4 rounded-full border-2 border-indigo-400 bg-white dark:bg-slate-900" />
-                  <div
-                    className="p-5 rounded-xl card-hover"
-                    style={{ background: "var(--card)", border: "1px solid var(--border)" }}
-                  >
-                    <span
-                      className="inline-block px-3 py-1 rounded-lg text-xs font-semibold mb-3 bg-gradient-to-r from-indigo-500/10 to-cyan-500/10 text-indigo-400"
-                    >
-                      {item.period}
-                    </span>
-                    <h4 className="font-bold mb-2" style={{ color: "var(--heading)" }}>
-                      {item.institution}
-                    </h4>
-                    <ul className="space-y-1.5">
-                      {item.description.map((desc, j) => (
-                        <li key={j} className="flex items-start gap-2 text-sm" style={{ color: "var(--text-muted)" }}>
-                          <Dot size={16} className="text-indigo-400 flex-shrink-0 mt-0.5" />
-                          {desc}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
+        )}
 
-          <div>
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500/10 to-cyan-500/10 flex items-center justify-center">
-                <Briefcase size={20} className="text-indigo-400" />
-              </div>
-              <h3 className="text-xl font-bold" style={{ color: "var(--heading)" }}>
-                {resume.experience.title}
-              </h3>
-            </div>
-            <div className="relative pl-8 space-y-8">
-              <div className="absolute left-[15px] top-2 bottom-0 w-[2px] bg-gradient-to-b from-cyan-400 via-indigo-400 to-transparent" />
-              {resume.experience.items.map((item, i) => (
-                <div key={i} className="relative">
-                  <div className="absolute -left-8 top-1 w-4 h-4 rounded-full border-2 border-cyan-400 bg-white dark:bg-slate-900" />
-                  <div
-                    className="p-5 rounded-xl card-hover"
-                    style={{ background: "var(--card)", border: "1px solid var(--border)" }}
-                  >
-                    <span
-                      className="inline-block px-3 py-1 rounded-lg text-xs font-semibold mb-3 bg-gradient-to-r from-cyan-500/10 to-indigo-500/10 text-cyan-400"
-                    >
-                      {item.period}
-                    </span>
-                    <h4 className="font-bold mb-2" style={{ color: "var(--heading)" }}>
-                      {item.institution}
-                    </h4>
-                    <ul className="space-y-1.5">
-                      {item.description.map((desc, j) => (
-                        <li key={j} className="flex items-start gap-2 text-sm" style={{ color: "var(--text-muted)" }}>
-                          <Dot size={16} className="text-cyan-400 flex-shrink-0 mt-0.5" />
-                          {desc}
-                        </li>
-                      ))}
-                    </ul>
+        {(resume.education.items.length > 0 || resume.experience.items.length > 0) && (
+          <div className="grid lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            {resume.education.items.length > 0 && (
+              <div>
+                <div className="flex items-center gap-3 mb-8">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "var(--primary-light)" }}>
+                    <GraduationCap size={20} style={{ color: "var(--primary)" }} />
                   </div>
+                  <h3 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>
+                    {resume.education.title}
+                  </h3>
                 </div>
-              ))}
-            </div>
+                <div className="relative pl-8 space-y-8">
+                  <div className="absolute left-[15px] top-3 bottom-0 w-[2px]" style={{ background: "linear-gradient(180deg, var(--primary), var(--secondary), transparent)" }} />
+                  {resume.education.items.map((item, i) => (
+                    <div key={i} className="relative">
+                      <div className="absolute -left-8 top-3 w-3.5 h-3.5 rounded-full border-[3px]" style={{ borderColor: "var(--primary)", background: "var(--surface)" }} />
+                      <div
+                        className="p-5 rounded-xl relative"
+                        style={{ background: "var(--card)", border: "1px solid var(--border)" }}
+                      >
+                        <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-l-xl" style={{ background: "var(--primary)" }} />
+                        <div className="flex items-center gap-2 mb-3">
+                          <span className="inline-block px-3 py-1 rounded-lg text-xs font-semibold" style={{ background: "var(--primary-light)", color: "var(--primary)" }}>
+                            {item.period}
+                          </span>
+                          {isCurrent(item.period) && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold" style={{ background: "rgba(79, 157, 105, 0.12)", color: "var(--success)" }}>
+                              <Sparkles size={10} /> Current
+                            </span>
+                          )}
+                        </div>
+                        <h4 className="font-bold mb-2" style={{ color: "var(--text-primary)" }}>
+                          {item.institution}
+                        </h4>
+                        {item.description.length > 0 && (
+                          <ul className="space-y-1.5">
+                            {item.description.map((desc, j) => (
+                              <li key={j} className="flex items-start gap-2 text-sm" style={{ color: "var(--text-secondary)" }}>
+                                <Dot size={16} style={{ color: "var(--primary)" }} className="flex-shrink-0 mt-0.5" />
+                                {desc}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {resume.experience.items.length > 0 && (
+              <div>
+                <div className="flex items-center gap-3 mb-8">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: "var(--primary-light)" }}>
+                    <Briefcase size={20} style={{ color: "var(--primary)" }} />
+                  </div>
+                  <h3 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>
+                    {resume.experience.title}
+                  </h3>
+                </div>
+                <div className="relative pl-8 space-y-8">
+                  <div className="absolute left-[15px] top-3 bottom-0 w-[2px]" style={{ background: "linear-gradient(180deg, var(--secondary), var(--primary), transparent)" }} />
+                  {resume.experience.items.map((item, i) => (
+                    <div key={i} className="relative">
+                      <div className="absolute -left-8 top-3 w-3.5 h-3.5 rounded-full border-[3px]" style={{ borderColor: "var(--secondary)", background: "var(--surface)" }} />
+                      <div
+                        className="p-5 rounded-xl relative"
+                        style={{ background: "var(--card)", border: "1px solid var(--border)" }}
+                      >
+                        <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-l-xl" style={{ background: "var(--secondary)" }} />
+                        <div className="flex items-center gap-2 mb-3">
+                          <span className="inline-block px-3 py-1 rounded-lg text-xs font-semibold" style={{ background: "var(--secondary-light)", color: "var(--secondary)" }}>
+                            {item.period}
+                          </span>
+                          {isCurrent(item.period) && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold" style={{ background: "rgba(79, 157, 105, 0.12)", color: "var(--success)" }}>
+                              <Sparkles size={10} /> Current
+                            </span>
+                          )}
+                        </div>
+                        <h4 className="font-bold mb-2" style={{ color: "var(--text-primary)" }}>
+                          {item.institution}
+                        </h4>
+                        {item.description.length > 0 && (
+                          <ul className="space-y-1.5">
+                            {item.description.map((desc, j) => (
+                              <li key={j} className="flex items-start gap-2 text-sm" style={{ color: "var(--text-secondary)" }}>
+                                <Dot size={16} style={{ color: "var(--secondary)" }} className="flex-shrink-0 mt-0.5" />
+                                {desc}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

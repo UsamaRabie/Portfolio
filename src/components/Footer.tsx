@@ -1,16 +1,33 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ArrowUp } from "lucide-react";
 import { SocialLink } from "@/types";
 
 export default function Footer({ name, social }: { name: string; social?: SocialLink[] }) {
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowBackToTop(window.scrollY > 400);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <footer
       className="relative border-t"
       style={{ background: "var(--sidebar-bg)", borderColor: "var(--sidebar-border)" }}
     >
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-[1px] bg-gradient-to-r from-transparent via-indigo-400/50 to-transparent" />
       <div className="section-container py-8">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm" style={{ color: "var(--sidebar-text)" }}>
-            &copy; {new Date().getFullYear()} {name}. Built with Next.js
+            &copy; {new Date().getFullYear()} {name}. All rights reserved.
           </p>
 
           {social && social.length > 0 && (
@@ -21,11 +38,11 @@ export default function Footer({ name, social }: { name: string; social?: Social
                   href={s.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110"
+                  className="w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-300 hover:scale-105"
                   style={{
                     background: "var(--card)",
                     border: "1px solid var(--border)",
-                    color: "var(--heading)",
+                    color: "var(--text-primary)",
                   }}
                   title={s.platform}
                 >
@@ -38,10 +55,21 @@ export default function Footer({ name, social }: { name: string; social?: Social
           )}
 
           <p className="text-sm" style={{ color: "var(--sidebar-text)" }}>
-            Thanks for visiting ✦
+            Designed &amp; Developed by {name}
           </p>
         </div>
       </div>
+
+      {showBackToTop && (
+        <button
+          onClick={scrollToTop}
+          className="back-to-top fixed bottom-6 right-6 z-50 w-10 h-10 rounded-xl flex items-center justify-center shadow-lg"
+          style={{ background: "var(--primary)", color: "#fff" }}
+          aria-label="Back to top"
+        >
+          <ArrowUp size={18} />
+        </button>
+      )}
     </footer>
   );
 }

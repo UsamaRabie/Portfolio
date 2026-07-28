@@ -36,8 +36,8 @@ export default function Modal({ open, onClose, title, children }: ModalProps) {
         style={{ background: "var(--card)", border: "1px solid var(--border)" }}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: "var(--border)" }}>
-          <h3 className="font-bold text-sm" style={{ color: "var(--heading)" }}>{title}</h3>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style={{ color: "var(--text-muted)" }}>
+          <h3 className="font-bold text-sm" style={{ color: "var(--text-primary)" }}>{title}</h3>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" style={{ color: "var(--muted)" }}>
             <X size={16} />
           </button>
         </div>

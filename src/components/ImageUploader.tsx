@@ -48,7 +48,7 @@ export default function ImageUploader({ value, onChange, label }: ImageUploaderP
 
   return (
     <div>
-      <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--heading)" }}>
+      <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-primary)" }}>
         {label}
       </label>
       <div className="flex gap-2">
@@ -57,13 +57,13 @@ export default function ImageUploader({ value, onChange, label }: ImageUploaderP
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="Image URL or upload..."
-          className="flex-1 px-3 py-2 rounded-lg border text-sm outline-none transition-all focus:ring-2 focus:ring-indigo-500/50"
-          style={{ background: "var(--background)", borderColor: "var(--border)", color: "var(--foreground)" }}
+          className="flex-1 px-3 py-2 rounded-lg border text-sm outline-none transition-all focus:ring-2 focus:ring-blue-500/30"
+          style={{ background: "var(--background)", borderColor: "var(--border)", color: "var(--text-primary)" }}
         />
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gradient-to-r from-indigo-500 to-cyan-500 text-white text-xs font-medium hover:shadow-lg transition-all duration-300"
+          className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-white text-xs font-medium btn-primary"
         >
           <Upload size={14} />
           Upload

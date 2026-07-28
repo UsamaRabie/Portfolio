@@ -31,10 +31,22 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      <Sidebar name={data.personal.name} social={data.social} cvUrl={data.personal.cvUrl} profileImage={data.personal.profileImage} />
+      <Sidebar
+        name={data.personal.name}
+        social={data.social}
+        cvUrl={data.personal.cvUrl}
+        profileImage={data.personal.profileImage}
+        role={data.personal.role}
+      />
 
       <main className="lg:ml-[280px]">
-        <Hero name={data.personal.name} title={data.personal.title} subtitle={data.personal.subtitle} profileImage={data.personal.profileImage} />
+        <Hero
+          name={data.personal.name}
+          title={data.personal.title}
+          subtitle={data.personal.subtitle}
+          profileImage={data.personal.profileImage}
+          highlights={data.highlights}
+        />
         <About
           title={data.personal.title}
           bio={data.personal.bio}
@@ -50,6 +62,9 @@ export default function Home() {
           facts={data.facts}
           cvUrl={data.personal.cvUrl}
           social={data.social}
+          education={data.personal.education}
+          languages={data.personal.languages}
+          role={data.personal.role}
         />
         <Skills skills={data.skills} skillCategories={data.skillCategories} />
         <Resume resume={data.resume} />
@@ -58,6 +73,7 @@ export default function Home() {
           email={data.contact.email}
           phone={data.contact.phone}
           location={data.contact.location}
+          freelance={data.personal.freelance}
         />
       </main>
 

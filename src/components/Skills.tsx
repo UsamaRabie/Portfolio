@@ -10,6 +10,18 @@ interface SkillsProps {
   skillCategories?: string[];
 }
 
+const categoryColors: Record<string, string> = {
+  mern: "#2e8b7a",
+  frontend: "#c47a3f",
+  backend: "#4f9d69",
+  programming: "#d89a3d",
+};
+
+function getCatColor(cat: string, idx: number): string {
+  const palette = ["#2e8b7a", "#c47a3f", "#4f9d69", "#d89a3d", "#b85757", "#7b8a8f"];
+  return categoryColors[cat] || palette[idx % palette.length];
+}
+
 const getSkillIcon = (skill: Skill) => {
   if (skill.icon && iconRegistry[skill.icon]) {
     const Icon = iconRegistry[skill.icon];
@@ -48,10 +60,7 @@ export default function Skills({ skills, skillCategories }: SkillsProps) {
     : [...new Set(skills.map((s) => s.category))];
 
   return (
-    <section id="skills" className="py-24 relative overflow-hidden" style={{ background: "var(--background)" }}>
-      <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/5 rounded-full blur-[120px]" />
-      <div className="absolute bottom-0 left-0 w-80 h-80 bg-cyan-500/5 rounded-full blur-[100px]" />
-
+    <section id="skills" className="py-24 relative" style={{ background: "var(--background)" }}>
       <div className="section-container" ref={ref}>
         <div className="section-header">
           <h2>
@@ -62,42 +71,64 @@ export default function Skills({ skills, skillCategories }: SkillsProps) {
         </div>
 
         <div className="space-y-14">
-          {categories.map((category, catIdx) => (
-            <div key={category}>
-              <h3 className="text-lg font-semibold mb-6 capitalize flex items-center gap-3" style={{ color: "var(--heading)" }}>
-                <span className="w-8 h-[2px] rounded-full bg-gradient-to-r from-indigo-400 to-cyan-400" />
-                {category === "mern" ? "MERN Stack" : category}
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                {skills
-                  .filter((s) => s.category === category)
-                  .map((skill, i) => (
-                    <div
-                      key={skill.name}
-                      className="group relative p-5 rounded-2xl text-center card-hover"
-                      style={{
-                        background: "var(--card)",
-                        border: "1px solid var(--border)",
-                        opacity: visible ? 1 : 0,
-                        transform: visible ? "translateY(0)" : "translateY(30px)",
-                        transition: `all 0.5s ease-out ${(catIdx + i) * 0.05}s`,
-                      }}
-                    >
-                      <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-indigo-500/[0.03] to-cyan-500/[0.03] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          {categories.map((category, catIdx) => {
+            const color = getCatColor(category, catIdx);
+            return (
+              <div key={category}>
+                <div className="flex items-center gap-3 mb-6">
+                  <span className="w-1 h-6 rounded-full" style={{ background: color }} />
+                  <h3 className="text-lg font-semibold capitalize" style={{ color: "var(--text-primary)" }}>
+                    {category === "mern" ? "MERN Stack" : category}
+                  </h3>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                  {skills
+                    .filter((s) => s.category === category)
+                    .map((skill, i) => (
+                      <div
+                        key={skill.name}
+                        className="group relative p-5 rounded-2xl text-center"
+                        style={{
+                          background: "var(--card)",
+                          border: "1px solid var(--border)",
+                          boxShadow: "var(--shadow-xs)",
+                          opacity: visible ? 1 : 0,
+                          transform: visible ? "translateY(0)" : "translateY(30px)",
+                          transition: `all 0.5s ease-out ${(catIdx + i) * 0.05}s`,
+                        }}
+                      >
+                        <div
+                          className="absolute top-0 left-4 right-4 h-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                          style={{ background: color }}
+                        />
+                        <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" style={{ background: `${color}08` }} />
 
-                      <div className="relative flex flex-col items-center gap-3">
-                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/10 to-cyan-500/10 flex items-center justify-center text-indigo-400 transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-indigo-500/20">
-                          {getSkillIcon(skill)}
+                        <div className="relative flex flex-col items-center gap-3">
+                          <div className="w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-300 group-hover:scale-105" style={{ background: `${color}10`, color }}>
+                            {getSkillIcon(skill)}
+                          </div>
+                          <span className="text-sm font-semibold text-center leading-tight" style={{ color: "var(--text-primary)" }}>
+                            {skill.name}
+                          </span>
+                          {skill.level > 0 && (
+                            <div className="w-full h-1 rounded-full" style={{ background: "var(--border)" }}>
+                              <div
+                                className="h-full rounded-full transition-all duration-700"
+                                style={{
+                                  width: visible ? `${skill.level}%` : "0%",
+                                  background: color,
+                                  transitionDelay: `${(catIdx + i) * 0.05 + 0.3}s`,
+                                }}
+                              />
+                            </div>
+                          )}
                         </div>
-                        <span className="text-sm font-semibold text-center leading-tight" style={{ color: "var(--heading)" }}>
-                          {skill.name}
-                        </span>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

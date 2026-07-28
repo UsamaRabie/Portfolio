@@ -2,7 +2,7 @@
 
 import {
   Calendar, Phone, MapPin, Mail, GraduationCap, Briefcase,
-  Download, Code2, BookOpen, Award, Users,
+  Download, Code2, BookOpen, Award, Users, Globe, Languages,
 } from "lucide-react";
 import { Fact, SocialLink } from "@/types";
 
@@ -21,6 +21,9 @@ interface AboutProps {
   facts: Fact[];
   cvUrl: string;
   social?: SocialLink[];
+  education?: string;
+  languages?: string[];
+  role?: string;
 }
 
 const factIcons: Record<string, React.ElementType> = {
@@ -37,7 +40,7 @@ const infoItems = [
 ];
 
 export default function About({
-  title, bio, email, phone, location, birthday, degree, freelance, name, profileImage, activities, facts, cvUrl, social,
+  title, bio, email, phone, location, birthday, degree, freelance, name, profileImage, activities, facts, cvUrl, social, education, languages, role,
 }: AboutProps) {
   const infoValues = { email, phone, location, birthday, degree, freelance };
 
@@ -52,49 +55,52 @@ export default function About({
           <p>{bio}</p>
         </div>
 
-        <div className="grid lg:grid-cols-5 gap-12 items-center mb-20">
+        <div className="grid lg:grid-cols-5 gap-14 items-start mb-24">
           <div className="lg:col-span-2">
-            <div className="relative group">
-              <div className="absolute -inset-4 bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 rounded-3xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-500 p-[3px]">
-                <div className="w-full h-full rounded-2xl overflow-hidden" style={{ background: "var(--sidebar-bg)" }}>
-                  {profileImage ? (
-                    <img src={profileImage} alt={name} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <span className="text-8xl font-bold select-none" style={{ color: "var(--sidebar-heading)", opacity: 0.8 }}>
-                        {name.split(" ").map(n => n[0]).join("")}
-                      </span>
-                    </div>
-                  )}
-                </div>
+            <div className="relative">
+              <div className="absolute inset-0 rounded-2xl" style={{ background: "linear-gradient(135deg, var(--primary), var(--secondary))", padding: "2px" }}>
+                <div className="absolute inset-0 rounded-2xl" style={{ background: "linear-gradient(135deg, var(--primary), var(--secondary))", opacity: 0.2, filter: "blur(6px)" }} />
+              </div>
+              <div className="relative aspect-square rounded-2xl overflow-hidden" style={{ border: "2px solid var(--surface)", boxShadow: "var(--shadow-lg)" }}>
+                {profileImage ? (
+                  <img src={profileImage} alt={name} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center" style={{ background: "var(--card)" }}>
+                    <span className="text-8xl font-bold select-none" style={{ color: "var(--text-primary)", opacity: 0.8 }}>
+                      {name.split(" ").map(n => n[0]).join("")}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-3 space-y-6">
+          <div className="lg:col-span-3 space-y-7">
             <div>
-              <h3 className="text-2xl font-bold mb-2" style={{ color: "var(--heading)" }}>
-                {title}
+              <h3 className="text-2xl font-bold mb-2" style={{ color: "var(--text-primary)" }}>
+                {role || title}
               </h3>
-              <p className="leading-relaxed" style={{ color: "var(--text-muted)" }}>
-                Faculty of Engineering, Minya University — Computer Systems Section
-              </p>
+              {education && (
+                <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                  <GraduationCap size={14} className="inline mr-1.5" style={{ color: "var(--primary)" }} />
+                  {education}
+                </p>
+              )}
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
               {infoItems.map(({ label, key, icon: Icon }) => (
                 <div
                   key={key}
-                  className="flex items-center gap-3 p-3 rounded-xl transition-all duration-300 card-hover"
-                  style={{ background: "var(--card)", border: "1px solid var(--border)" }}
+                  className="flex items-center gap-3 p-3 rounded-xl transition-all duration-300"
+                  style={{ background: "var(--card)", border: "1px solid var(--border)", boxShadow: "var(--shadow-xs)" }}
                 >
-                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500/10 to-cyan-500/10 flex items-center justify-center flex-shrink-0">
-                    <Icon size={16} className="text-indigo-400" />
+                  <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "var(--primary-light)" }}>
+                    <Icon size={16} style={{ color: "var(--primary)" }} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>{label}</p>
-                    <p className="text-sm font-semibold truncate" style={{ color: "var(--heading)" }}>
+                    <p className="text-xs font-medium" style={{ color: "var(--muted)" }}>{label}</p>
+                    <p className="text-sm font-semibold truncate" style={{ color: "var(--text-primary)" }}>
                       {infoValues[key as keyof typeof infoValues]}
                     </p>
                   </div>
@@ -102,9 +108,29 @@ export default function About({
               ))}
             </div>
 
+            {languages && languages.length > 0 && (
+              <div>
+                <h4 className="font-semibold mb-2 text-sm" style={{ color: "var(--text-primary)" }}>
+                  <Languages size={14} className="inline mr-1.5" style={{ color: "var(--primary)" }} />
+                  Languages
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {languages.map((lang, i) => (
+                    <span
+                      key={i}
+                      className="px-3 py-1 rounded-lg text-xs font-medium"
+                      style={{ background: "var(--primary-light)", color: "var(--primary)", border: "1px solid rgba(46, 139, 122, 0.2)" }}
+                    >
+                      {lang}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {social && social.length > 0 && (
               <div className="flex items-center gap-3">
-                <span className="text-sm font-medium" style={{ color: "var(--text-muted)" }}>Find me on:</span>
+                <span className="text-sm font-medium" style={{ color: "var(--muted)" }}>Find me on:</span>
                 <div className="flex gap-2">
                   {social.filter(s => s.platform.toLowerCase().includes("github") || s.platform.toLowerCase().includes("linkedin")).map((s) => (
                     <a
@@ -112,11 +138,11 @@ export default function About({
                       href={s.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110"
+                      className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-105"
                       style={{
                         background: "var(--card)",
                         border: "1px solid var(--border)",
-                        color: "var(--heading)",
+                        color: "var(--text-primary)",
                       }}
                       title={s.platform}
                     >
@@ -129,52 +155,54 @@ export default function About({
               </div>
             )}
 
-            <div>
-              <h4 className="font-semibold mb-3" style={{ color: "var(--heading)" }}>Activities</h4>
-              <div className="space-y-2">
-                {activities.map((a, i) => (
-                  <div key={i} className="flex items-start gap-3 text-sm" style={{ color: "var(--text-muted)" }}>
-                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 mt-2 flex-shrink-0" />
-                    {a}
-                  </div>
-                ))}
+            {activities.length > 0 && (
+              <div>
+                <h4 className="font-semibold mb-3" style={{ color: "var(--text-primary)" }}>Activities</h4>
+                <div className="space-y-2">
+                  {activities.map((a, i) => (
+                    <div key={i} className="flex items-start gap-3 text-sm" style={{ color: "var(--text-secondary)" }}>
+                      <span className="w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0" style={{ background: "var(--primary)" }} />
+                      {a}
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
-            <a
-              href={cvUrl}
-              download
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-medium hover:shadow-lg hover:shadow-indigo-500/25 transition-all duration-300"
-            >
-              <Download size={16} />
-              Download CV
-            </a>
+            {cvUrl && (
+              <a href={cvUrl} download className="btn-primary">
+                <Download size={16} />
+                Download CV
+              </a>
+            )}
           </div>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-5">
-          {facts.map((fact, i) => {
-            const Icon = factIcons[fact.icon] || Award;
-            return (
-              <div
-                key={i}
-                className="group relative p-6 rounded-2xl text-center overflow-hidden card-hover w-44 sm:w-48"
-                style={{ background: "var(--card)", border: "1px solid var(--border)" }}
-              >
-                <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <div className="relative">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500/10 to-cyan-500/10 flex items-center justify-center mx-auto mb-3">
-                    <Icon size={22} className="text-indigo-400" />
+        {facts.length > 0 && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto">
+            {facts.map((fact, i) => {
+              const Icon = factIcons[fact.icon] || Award;
+              return (
+                <div
+                  key={i}
+                  className="group relative p-6 rounded-2xl text-center overflow-hidden"
+                  style={{ background: "var(--card)", border: "1px solid var(--border)", boxShadow: "var(--shadow-xs)" }}
+                >
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" style={{ background: "var(--primary-light)" }} />
+                  <div className="relative">
+                    <div className="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3" style={{ background: "var(--primary-light)" }}>
+                      <Icon size={22} style={{ color: "var(--primary)" }} />
+                    </div>
+                    <div className="text-3xl font-extrabold mb-1 bg-gradient-to-r from-[#2e8b7a] to-[#c47a3f] bg-clip-text text-transparent">
+                      {fact.value}
+                    </div>
+                    <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{fact.label}</p>
                   </div>
-                  <div className="text-3xl font-extrabold mb-1 bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
-                    {fact.value}
-                  </div>
-                  <p className="text-sm" style={{ color: "var(--text-muted)" }}>{fact.label}</p>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

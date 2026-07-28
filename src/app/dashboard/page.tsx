@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { PortfolioData, Project, Skill, SocialLink, Fact } from "@/types";
+import { PortfolioData, Project, Skill, SocialLink, Fact, Highlight } from "@/types";
 import { getDefaultData, fetchPortfolioData, savePortfolioData } from "@/lib/data";
 import { onAuthChange, logout } from "@/lib/auth";
 import ImageUploader from "@/components/ImageUploader";
@@ -24,6 +24,7 @@ const tabs = [
   { id: "social", label: "Social", icon: Globe },
   { id: "activities", label: "Activities", icon: Award },
   { id: "facts", label: "Facts", icon: Award },
+  { id: "highlights", label: "Highlights", icon: Award },
   { id: "skills", label: "Skills", icon: Wrench },
   { id: "resume", label: "Resume", icon: FileText },
   { id: "projects", label: "Projects", icon: Folder },
@@ -31,14 +32,14 @@ const tabs = [
 ];
 
 const CATEGORY_COLORS: Record<string, string> = {
-  mern: "#6366f1",
-  frontend: "#06b6d4",
-  backend: "#10b981",
-  programming: "#f59e0b",
+  mern: "#2e8b7a",
+  frontend: "#c47a3f",
+  backend: "#4f9d69",
+  programming: "#d89a3d",
 };
 
 function getCatColor(cat: string, idx: number): string {
-  const palette = ["#6366f1", "#06b6d4", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#14b8a6", "#f97316"];
+  const palette = ["#2e8b7a", "#c47a3f", "#4f9d69", "#d89a3d", "#b85757", "#7b8a8f", "#3ca38e", "#202428"];
   return CATEGORY_COLORS[cat] || palette[idx % palette.length];
 }
 
@@ -92,7 +93,7 @@ export default function DashboardPage() {
       <button
         onClick={() => setSidebarOpen((p) => !p)}
         className="lg:hidden fixed top-4 left-4 z-[100] p-2.5 rounded-xl shadow-lg"
-        style={{ background: "var(--card)", border: "1px solid var(--border)", color: "var(--heading)" }}
+        style={{ background: "var(--card)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
         aria-label="Toggle menu"
       >
         <Menu size={20} />
@@ -111,13 +112,13 @@ export default function DashboardPage() {
       >
         <div className="p-3 border-b min-h-[49px]" style={{ borderColor: "var(--border)" }}>
           <div className="flex items-center justify-between">
-            <span className="text-sm font-bold whitespace-nowrap" style={{ color: "var(--heading)" }}>
+            <span className="text-sm font-bold whitespace-nowrap" style={{ color: "var(--text-primary)" }}>
               {sidebarOpen ? "Dashboard" : "D"}
             </span>
             <button
               onClick={() => setSidebarOpen((p) => !p)}
               className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              style={{ color: "var(--text-muted)" }}
+              style={{ color: "var(--muted)" }}
             >
               <ChevronLeft size={16} className={`transition-transform ${!sidebarOpen ? "rotate-180" : ""}`} />
             </button>
@@ -130,7 +131,7 @@ export default function DashboardPage() {
               onClick={() => { setActiveTab(tab.id); closeSidebar(); }}
               className={`w-full flex items-center justify-start gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                 activeTab === tab.id
-                  ? "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
+                  ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                   : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800"
               }`}
             >
@@ -157,6 +158,7 @@ export default function DashboardPage() {
           {activeTab === "social" && <SocialSection data={data} update={update} />}
           {activeTab === "activities" && <ActivitiesSection data={data} update={update} />}
           {activeTab === "facts" && <FactsSection data={data} update={update} />}
+          {activeTab === "highlights" && <HighlightsSection data={data} update={update} />}
           {activeTab === "skills" && <SkillsSection data={data} update={update} />}
           {activeTab === "resume" && <ResumeSection data={data} update={update} />}
           {activeTab === "projects" && <ProjectsSection data={data} update={update} />}
@@ -182,11 +184,11 @@ function PersonalSection({ data, persist }: { data: PortfolioData; persist: (d: 
 
   return (
     <SectionCard title="Personal Info" icon={User} onEdit={() => { setForm({ ...data.personal, subtitle: data.personal.subtitle.join(", ") }); setOpen(true); }}>
-      <div className="space-y-2 text-sm" style={{ color: "var(--text-muted)" }}>
-        <p><strong style={{ color: "var(--heading)" }}>Name:</strong> {data.personal.name}</p>
-        <p><strong style={{ color: "var(--heading)" }}>Email:</strong> {data.personal.email}</p>
-        <p><strong style={{ color: "var(--heading)" }}>Phone:</strong> {data.personal.phone}</p>
-        <p><strong style={{ color: "var(--heading)" }}>Location:</strong> {data.personal.location}</p>
+      <div className="space-y-2 text-sm" style={{ color: "var(--muted)" }}>
+        <p><strong style={{ color: "var(--text-primary)" }}>Name:</strong> {data.personal.name}</p>
+        <p><strong style={{ color: "var(--text-primary)" }}>Email:</strong> {data.personal.email}</p>
+        <p><strong style={{ color: "var(--text-primary)" }}>Phone:</strong> {data.personal.phone}</p>
+        <p><strong style={{ color: "var(--text-primary)" }}>Location:</strong> {data.personal.location}</p>
         {data.personal.profileImage && (
           <img src={data.personal.profileImage} alt="" className="w-16 h-16 rounded-lg object-cover mt-2" />
         )}
@@ -195,9 +197,9 @@ function PersonalSection({ data, persist }: { data: PortfolioData; persist: (d: 
       <Modal open={open} onClose={() => setOpen(false)} title="Edit Personal Info">
         <div className="space-y-4">
           <ImageUploader value={form.profileImage} onChange={(url) => setForm((f) => ({ ...f, profileImage: url }))} label="Profile Image" />
-          {[{key:"name"}, {key:"title"}, {key:"email"}, {key:"phone"}, {key:"location"}, {key:"birthday"}, {key:"degree"}, {key:"freelance", label:"Working Remotely"}, {key:"cvUrl", label:"CV URL"}].map(({key, label}) => (
+          {[{key:"name"}, {key:"title"}, {key:"email"}, {key:"phone"}, {key:"location"}, {key:"birthday"}, {key:"degree"}, {key:"freelance", label:"Working Remotely"}, {key:"cvUrl", label:"CV URL"}, {key:"education"}, {key:"role"}].map(({key, label}) => (
             <Field key={key} label={label || key.charAt(0).toUpperCase() + key.slice(1)}>
-              <input type="text" value={(form as any)[key]} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} className="input" />
+              <input type="text" value={(form as any)[key] || ""} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} className="input" />
             </Field>
           ))}
           <Field label="Bio">
@@ -205,6 +207,9 @@ function PersonalSection({ data, persist }: { data: PortfolioData; persist: (d: 
           </Field>
           <Field label="Subtitle (comma separated)">
             <input type="text" value={form.subtitle} onChange={(e) => setForm((f) => ({ ...f, subtitle: e.target.value }))} className="input" />
+          </Field>
+          <Field label="Languages (comma separated)">
+            <input type="text" value={(form.languages || []).join(", ")} onChange={(e) => setForm((f) => ({ ...f, languages: e.target.value.split(", ").filter(Boolean) }))} className="input" />
           </Field>
           <SaveBtn onClick={handleSave} />
         </div>
@@ -376,6 +381,64 @@ function FactsSection({ data, update }: any) {
   );
 }
 
+/* ─────── Highlights ─────── */
+
+function HighlightsSection({ data, update }: any) {
+  const items: Highlight[] = data.highlights || [];
+  const [editIdx, setEditIdx] = useState<number | null>(null);
+  const [form, setForm] = useState<Highlight>({ icon: "", value: "", label: "" });
+  const [delIdx, setDelIdx] = useState<number | null>(null);
+
+  const openAdd = () => { setForm({ icon: "", value: "", label: "" }); setEditIdx(-1); };
+  const openEdit = (i: number) => { setForm({ ...items[i] }); setEditIdx(i); };
+  const saveItem = () => {
+    const u = [...items];
+    if (editIdx === -1) u.push(form);
+    else if (editIdx !== null) u[editIdx] = form;
+    update("highlights", u);
+    setEditIdx(null);
+    showToast("success", editIdx === -1 ? "Highlight added" : "Highlight updated");
+  };
+  const deleteItem = () => {
+    if (delIdx === null) return;
+    update("highlights", items.filter((_, j) => j !== delIdx));
+    setDelIdx(null);
+    showToast("success", "Highlight deleted");
+  };
+
+  return (
+    <SectionCard title="Highlights" icon={Award} onAdd={openAdd}>
+      <div className="space-y-2">
+        {items.map((h, i) => (
+          <ItemRow key={i} label={`${h.value} ${h.label}`} onEdit={() => openEdit(i)} onDelete={() => setDelIdx(i)} />
+        ))}
+        {items.length === 0 && (
+          <p className="text-xs text-center py-4" style={{ color: "var(--muted)" }}>No highlights yet. Add one!</p>
+        )}
+      </div>
+
+      <Modal open={editIdx !== null} onClose={() => setEditIdx(null)} title={editIdx === -1 ? "Add Highlight" : "Edit Highlight"}>
+        <div className="space-y-4">
+          {(["icon", "value", "label"] as const).map((key) => (
+            <Field key={key} label={key.charAt(0).toUpperCase() + key.slice(1)}>
+              <input type="text" value={form[key]} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} className="input" />
+            </Field>
+          ))}
+          <SaveBtn onClick={saveItem} />
+        </div>
+      </Modal>
+
+      <ConfirmDialog
+        open={delIdx !== null}
+        title="Delete Highlight"
+        message="Are you sure you want to delete this highlight?"
+        onConfirm={deleteItem}
+        onCancel={() => setDelIdx(null)}
+      />
+    </SectionCard>
+  );
+}
+
 /* ─────── Skills ─────── */
 
 function SkillsSection({ data, update }: any) {
@@ -457,8 +520,8 @@ function SkillsSection({ data, update }: any) {
     <SectionCard title="Skills" icon={Wrench}>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <p className="text-xs" style={{ color: "var(--text-muted)" }}>{items.length} skills in {categories.length} categories</p>
-          <button onClick={addCategory} className="flex items-center gap-1 text-indigo-500 hover:text-indigo-600 text-xs font-medium">
+          <p className="text-xs" style={{ color: "var(--muted)" }}>{items.length} skills in {categories.length} categories</p>
+          <button onClick={addCategory} className="flex items-center gap-1 text-blue-500 hover:text-blue-600 text-xs font-medium">
             <Plus size={14} /> Add Category
           </button>
         </div>
@@ -479,12 +542,12 @@ function SkillsSection({ data, update }: any) {
                         onKeyDown={(e) => { if (e.key === "Enter") confirmRename(); if (e.key === "Escape") setCatRename(null); }}
                         className="input text-sm font-bold py-0.5 px-2 w-40"
                       />
-                      <button onClick={confirmRename} className="text-indigo-500 text-xs font-medium hover:underline">Save</button>
+                      <button onClick={confirmRename} className="text-blue-500 text-xs font-medium hover:underline">Save</button>
                       <button onClick={() => setCatRename(null)} className="text-gray-400 text-xs hover:underline">Cancel</button>
                     </div>
                   ) : (
                     <>
-                      <h4 className="text-sm font-bold capitalize" style={{ color: "var(--heading)" }}>{cat}</h4>
+                      <h4 className="text-sm font-bold capitalize" style={{ color: "var(--text-primary)" }}>{cat}</h4>
                       <span className="text-xs px-1.5 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500">{items.filter((s) => s.category === cat).length}</span>
                     </>
                   )}
@@ -492,9 +555,9 @@ function SkillsSection({ data, update }: any) {
                 <div className="flex items-center gap-0.5">
                   {catIdx > 0 && <button onClick={() => moveCat(catIdx, -1)} className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800" title="Move up"><ChevronLeft size={14} className="rotate-90" /></button>}
                   {catIdx < categories.length - 1 && <button onClick={() => moveCat(catIdx, 1)} className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800" title="Move down"><ChevronLeft size={14} className="-rotate-90" /></button>}
-                  <button onClick={() => startRename(cat)} className="p-1 rounded text-gray-400 hover:text-indigo-500 hover:bg-gray-100 dark:hover:bg-gray-800" title="Rename"><Edit3 size={14} /></button>
+                  <button onClick={() => startRename(cat)} className="p-1 rounded text-gray-400 hover:text-blue-500 hover:bg-gray-100 dark:hover:bg-gray-800" title="Rename"><Edit3 size={14} /></button>
                   <button onClick={() => deleteCategory(cat)} className="p-1 rounded text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20" title="Delete category"><Trash2 size={14} /></button>
-                  <button onClick={openAdd} className="p-1 rounded text-gray-400 hover:text-indigo-500 hover:bg-gray-100 dark:hover:bg-gray-800" title="Add skill to this category"><Plus size={14} /></button>
+                  <button onClick={openAdd} className="p-1 rounded text-gray-400 hover:text-blue-500 hover:bg-gray-100 dark:hover:bg-gray-800" title="Add skill to this category"><Plus size={14} /></button>
                 </div>
               </div>
 
@@ -513,7 +576,7 @@ function SkillsSection({ data, update }: any) {
               />
 
               {catItems.length === 0 && (
-                <p className="text-xs text-center py-4" style={{ color: "var(--text-muted)" }}>
+                <p className="text-xs text-center py-4" style={{ color: "var(--muted)" }}>
                   No skills in "{cat}". Click + to add one.
                 </p>
               )}
@@ -523,8 +586,8 @@ function SkillsSection({ data, update }: any) {
 
         {categories.length === 0 && (
           <div className="text-center py-10">
-            <p className="text-sm mb-3" style={{ color: "var(--text-muted)" }}>No categories yet. Create your first one!</p>
-            <button onClick={addCategory} className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors">
+            <p className="text-sm mb-3" style={{ color: "var(--muted)" }}>No categories yet. Create your first one!</p>
+            <button onClick={addCategory} className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors">
               + Create Category
             </button>
           </div>
@@ -539,8 +602,8 @@ function SkillsSection({ data, update }: any) {
               {form.icon ? (() => { const Ic = iconRegistry[form.icon]; return Ic ? <Ic size={28} /> : <span>{form.name[0]}</span>; })() : <span>{form.name[0] || "?"}</span>}
             </div>
             <div>
-              <p className="text-sm font-bold" style={{ color: "var(--heading)" }}>{form.name || "Skill Name"}</p>
-              <p className="text-xs" style={{ color: "var(--text-muted)" }}>{form.category || "category"}</p>
+              <p className="text-sm font-bold" style={{ color: "var(--text-primary)" }}>{form.name || "Skill Name"}</p>
+              <p className="text-xs" style={{ color: "var(--muted)" }}>{form.category || "category"}</p>
             </div>
           </div>
 
@@ -572,7 +635,7 @@ function SkillsSection({ data, update }: any) {
               <button
                 onClick={() => setForm((f) => ({ ...f, icon: undefined }))}
                 className={`p-2 rounded-lg flex items-center justify-center text-xs transition-all ${
-                  !form.icon ? "ring-2 ring-indigo-500 bg-indigo-50 dark:bg-indigo-500/10" : "hover:bg-gray-100 dark:hover:bg-gray-800"
+                  !form.icon ? "ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-500/10" : "hover:bg-gray-100 dark:hover:bg-gray-800"
                 }`}
                 title="Auto icon"
               >
@@ -585,7 +648,7 @@ function SkillsSection({ data, update }: any) {
                     key={icon}
                     onClick={() => setForm((f) => ({ ...f, icon }))}
                     className={`p-2 rounded-lg flex items-center justify-center transition-all ${
-                      form.icon === icon ? "ring-2 ring-indigo-500 bg-indigo-50 dark:bg-indigo-500/10" : "hover:bg-gray-100 dark:hover:bg-gray-800"
+                      form.icon === icon ? "ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-500/10" : "hover:bg-gray-100 dark:hover:bg-gray-800"
                     }`}
                     title={icon}
                   >
@@ -674,7 +737,7 @@ function ResumeSection({ data, update }: any) {
     <SectionCard title="Resume" icon={FileText}>
       <div className="space-y-4">
         <div>
-          <h4 className="text-sm font-semibold mb-2" style={{ color: "var(--heading)" }}>Summary</h4>
+          <h4 className="text-sm font-semibold mb-2" style={{ color: "var(--text-primary)" }}>Summary</h4>
           <ItemRow label={resume.summary.title} onEdit={() => openEditTitle("summary")} />
           <SortableList
             items={resume.summary.items}
@@ -700,8 +763,8 @@ function ResumeSection({ data, update }: any) {
           return (
             <div key={key}>
               <div className="flex items-center justify-between mb-2">
-                <h4 className="text-sm font-semibold" style={{ color: "var(--heading)" }}>{label}</h4>
-                <button onClick={() => openEditTitle(key)} className="text-indigo-500 text-xs hover:underline">Edit title</button>
+                <h4 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>{label}</h4>
+                <button onClick={() => openEditTitle(key)} className="text-blue-500 text-xs hover:underline">Edit title</button>
               </div>
               <ItemRow label={sec.title} />
               <SortableList
@@ -797,12 +860,12 @@ function ProjectsSection({ data, update }: any) {
       <Modal open={editIdx !== null} onClose={() => setEditIdx(null)} title={editIdx === -1 ? "Add Project" : "Edit Project"}>
         <div className="space-y-5">
           <div className="flex items-center gap-4 p-4 rounded-2xl" style={{ background: "var(--background)" }}>
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl bg-indigo-500/10 text-indigo-400">
+            <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl bg-blue-500/10 text-blue-400">
               {IconComp ? <IconComp size={28} /> : <span className="text-lg font-bold">{form.title[0] || "?"}</span>}
             </div>
             <div>
-              <p className="text-sm font-bold" style={{ color: "var(--heading)" }}>{form.title || "Project Title"}</p>
-              <p className="text-xs" style={{ color: "var(--text-muted)" }}>{form.category}</p>
+              <p className="text-sm font-bold" style={{ color: "var(--text-primary)" }}>{form.title || "Project Title"}</p>
+              <p className="text-xs" style={{ color: "var(--muted)" }}>{form.category}</p>
             </div>
           </div>
 
@@ -811,7 +874,7 @@ function ProjectsSection({ data, update }: any) {
               <button
                 onClick={() => setForm((f) => ({ ...f, icon: undefined }))}
                 className={`p-2 rounded-lg flex items-center justify-center text-xs transition-all ${
-                  !form.icon ? "ring-2 ring-indigo-500 bg-indigo-50 dark:bg-indigo-500/10" : "hover:bg-gray-100 dark:hover:bg-gray-800"
+                  !form.icon ? "ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-500/10" : "hover:bg-gray-100 dark:hover:bg-gray-800"
                 }`}
                 title="No icon"
               >
@@ -824,7 +887,7 @@ function ProjectsSection({ data, update }: any) {
                     key={name}
                     onClick={() => setForm((f) => ({ ...f, icon: name }))}
                     className={`p-2 rounded-lg flex items-center justify-center transition-all ${
-                      form.icon === name ? "ring-2 ring-indigo-500 bg-indigo-50 dark:bg-indigo-500/10" : "hover:bg-gray-100 dark:hover:bg-gray-800"
+                      form.icon === name ? "ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-500/10" : "hover:bg-gray-100 dark:hover:bg-gray-800"
                     }`}
                     title={name}
                   >
@@ -835,11 +898,20 @@ function ProjectsSection({ data, update }: any) {
             </div>
           </Field>
 
-          {["title", "description", "category", "demoUrl", "githubUrl"].map((field) => (
+          {["title", "description", "category", "demoUrl", "githubUrl", "year", "status"].map((field) => (
             <Field key={field} label={field.charAt(0).toUpperCase() + field.slice(1)}>
-              <input type="text" value={(form as any)[field]} onChange={(e) => setForm((f) => ({ ...f, [field]: e.target.value }))} className="input" />
+              <input type="text" value={(form as any)[field] || ""} onChange={(e) => setForm((f) => ({ ...f, [field]: e.target.value }))} className="input" />
             </Field>
           ))}
+          <Field label="Technologies (comma separated)">
+            <input type="text" value={(form.technologies || []).join(", ")} onChange={(e) => setForm((f) => ({ ...f, technologies: e.target.value.split(", ").filter(Boolean) }))} className="input" />
+          </Field>
+          <Field label="Pinned">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={!!form.pinned} onChange={(e) => setForm((f) => ({ ...f, pinned: e.target.checked }))} className="w-4 h-4 rounded" style={{ accentColor: "var(--primary)" }} />
+              <span className="text-sm" style={{ color: "var(--text-secondary)" }}>Show as featured project</span>
+            </label>
+          </Field>
           <SaveBtn onClick={saveItem} />
         </div>
       </Modal>
@@ -870,10 +942,10 @@ function ContactSection({ data, update }: any) {
 
   return (
     <SectionCard title="Contact Info" icon={Mail} onEdit={() => { setForm({ ...c }); setOpen(true); }}>
-      <div className="space-y-2 text-sm" style={{ color: "var(--text-muted)" }}>
-        <p><strong style={{ color: "var(--heading)" }}>Email:</strong> {c.email}</p>
-        <p><strong style={{ color: "var(--heading)" }}>Phone:</strong> {c.phone}</p>
-        <p><strong style={{ color: "var(--heading)" }}>Location:</strong> {c.location}</p>
+      <div className="space-y-2 text-sm" style={{ color: "var(--muted)" }}>
+        <p><strong style={{ color: "var(--text-primary)" }}>Email:</strong> {c.email}</p>
+        <p><strong style={{ color: "var(--text-primary)" }}>Phone:</strong> {c.phone}</p>
+        <p><strong style={{ color: "var(--text-primary)" }}>Location:</strong> {c.location}</p>
       </div>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Edit Contact Info">
@@ -897,17 +969,17 @@ function SectionCard({ title, icon: Icon, children, onEdit, onAdd }: { title: st
     <div className="rounded-xl border overflow-hidden" style={{ background: "var(--card)", borderColor: "var(--border)" }}>
       <div className="flex items-center justify-between px-5 py-3.5 border-b" style={{ borderColor: "var(--border)" }}>
         <div className="flex items-center gap-2.5">
-          <Icon size={16} className="text-indigo-500" />
-          <h2 className="font-bold text-sm" style={{ color: "var(--heading)" }}>{title}</h2>
+          <Icon size={16} className="text-blue-500" />
+          <h2 className="font-bold text-sm" style={{ color: "var(--text-primary)" }}>{title}</h2>
         </div>
         <div className="flex gap-1">
           {onAdd && (
-            <button onClick={onAdd} className="p-1.5 rounded-lg text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors" title="Add">
+            <button onClick={onAdd} className="p-1.5 rounded-lg text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors" title="Add">
               <Plus size={16} />
             </button>
           )}
           {onEdit && (
-            <button onClick={onEdit} className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" title="Edit">
+            <button onClick={onEdit} className="p-1.5 rounded-lg text-gray-400 hover:text-blue-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" title="Edit">
               <Edit3 size={16} />
             </button>
           )}
@@ -921,10 +993,10 @@ function SectionCard({ title, icon: Icon, children, onEdit, onAdd }: { title: st
 function ItemRow({ label, onEdit, onDelete }: { label: string; onEdit?: () => void; onDelete?: () => void }) {
   return (
     <div className="flex items-center justify-between py-2 px-3 rounded-lg" style={{ background: "var(--background)" }}>
-      <span className="text-sm truncate" style={{ color: "var(--foreground)" }}>{label}</span>
+      <span className="text-sm truncate" style={{ color: "var(--text-primary)" }}>{label}</span>
       <div className="flex gap-1 flex-shrink-0 ml-2">
         {onEdit && (
-          <button onClick={onEdit} className="p-1 rounded text-gray-400 hover:text-indigo-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+          <button onClick={onEdit} className="p-1 rounded text-gray-400 hover:text-blue-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
             <Edit3 size={14} />
           </button>
         )}
@@ -941,7 +1013,7 @@ function ItemRow({ label, onEdit, onDelete }: { label: string; onEdit?: () => vo
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-xs font-medium mb-1" style={{ color: "var(--heading)" }}>{label}</label>
+      <label className="block text-xs font-medium mb-1" style={{ color: "var(--text-primary)" }}>{label}</label>
       {children}
     </div>
   );
@@ -951,7 +1023,7 @@ function SaveBtn({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="w-full py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition-colors"
+      className="w-full py-2.5 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors"
     >
       Save
     </button>
@@ -962,7 +1034,7 @@ function AddBtn({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="flex items-center gap-1.5 text-indigo-500 hover:text-indigo-600 text-sm font-medium transition-colors mt-2"
+      className="flex items-center gap-1.5 text-blue-500 hover:text-blue-600 text-sm font-medium transition-colors mt-2"
     >
       <Plus size={14} />
       {label}

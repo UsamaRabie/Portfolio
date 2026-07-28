@@ -20,7 +20,7 @@ export default function ThemeToggle({ compact }: { compact?: boolean }) {
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.background = "var(--sidebar-hover)";
-        e.currentTarget.style.color = "var(--sidebar-heading)";
+        e.currentTarget.style.color = "var(--sidebar-text-active)";
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.background = "transparent";
