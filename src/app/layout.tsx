@@ -16,7 +16,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Usama Rabie | Portfolio",
   description: "Software Engineer & Web Developer - Portfolio",
-  icons: { icon: "/favicon.svg" },
+  icons: [
+    { rel: "icon", url: "/Portfolio/favicon.svg", type: "image/svg+xml" },
+  ],
 };
 
 export default function RootLayout({
