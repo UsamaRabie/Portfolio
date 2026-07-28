@@ -4,7 +4,7 @@ A modern, custom-designed MERN-stack portfolio built with Next.js and Firebase, 
 
 ## Live Site
 
-[https://portfolio-usamarabie.netlify.app](https://portfolio-usamarabie.netlify.app)
+[https://usamarabie.github.io/Portfolio/](https://usamarabie.github.io/Portfolio/)
 
 ## Features
 
