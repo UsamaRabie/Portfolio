@@ -138,7 +138,7 @@ export default function About({
                       href={s.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-105"
+                      className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 hover:scale-105"
                       style={{
                         background: "var(--card)",
                         border: "1px solid var(--border)",
@@ -172,14 +172,14 @@ export default function About({
             {cvUrl && (
               <a href={cvUrl} download className="btn-primary">
                 <Download size={16} />
-                Download CV
+                Download CV 
               </a>
             )}
           </div>
         </div>
 
         {facts.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl  mx-auto ">
             {facts.map((fact, i) => {
               const Icon = factIcons[fact.icon] || Award;
               return (
