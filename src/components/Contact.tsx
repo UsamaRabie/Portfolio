@@ -15,7 +15,7 @@ export default function Contact({ email, phone, location, freelance }: ContactPr
   const [sent, setSent] = useState(false);
 
   const cleanPhone = phone.replace(/[^0-9]/g, "").replace(/^0+/, "");
-  const waNumber = "2" + cleanPhone;
+  const waNumber = "20" + cleanPhone;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
