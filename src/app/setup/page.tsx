@@ -3,18 +3,32 @@
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { UserPlus } from "lucide-react";
+import { UserPlus, KeyRound } from "lucide-react";
 import { createUserWithEmailAndPassword, getAuth } from "firebase/auth";
 import { getFirebaseApp } from "@/lib/firebase";
 
 export default function SetupPage() {
   const router = useRouter();
+  const [setupKey, setSetupKey] = useState("");
+  const [keyError, setKeyError] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+
+  const requiredKey = process.env.NEXT_PUBLIC_SETUP_KEY;
+  const needsKey = !!requiredKey;
+
+  const handleKeySubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (setupKey === requiredKey) {
+      setKeyError(false);
+    } else {
+      setKeyError(true);
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -68,8 +82,49 @@ export default function SetupPage() {
             Go to Login
           </Link>
           <p className="text-yellow-400 text-xs mt-6">
-            Delete this setup page after use: remove <code>src/app/setup/page.tsx</code>
+            For security, delete the setup key from .env.local after use.
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (needsKey && !keyError && setupKey !== requiredKey) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-[#0a1929] to-gray-900">
+        <div className="w-full max-w-md p-8">
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-4">
+              <KeyRound size={32} className="text-primary" />
+            </div>
+            <h1 className="text-2xl font-bold text-white">Setup Key Required</h1>
+            <p className="text-gray-400 mt-2">Enter the setup key from .env.local to continue</p>
+          </div>
+
+          <form onSubmit={handleKeySubmit} className="space-y-4">
+            <input
+              type="password"
+              value={setupKey}
+              onChange={(e) => setSetupKey(e.target.value)}
+              placeholder="Setup key"
+              className="w-full px-4 py-3 rounded-lg bg-white/10 border border-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
+              autoFocus
+              required
+            />
+            <button
+              type="submit"
+              className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-primary hover:bg-primary-dark text-white font-medium transition-all"
+            >
+              <KeyRound size={18} />
+              Verify Key
+            </button>
+          </form>
+
+          <div className="mt-8 text-center">
+            <Link href="/" className="text-primary hover:text-primary-dark text-sm transition-colors">
+              ← Back to Portfolio
+            </Link>
+          </div>
         </div>
       </div>
     );
