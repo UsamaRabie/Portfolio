@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { PortfolioData, Project, Skill, SocialLink, Fact, Highlight } from "@/types";
 import { getDefaultData, fetchPortfolioData, savePortfolioData } from "@/lib/data";
-import { onAuthChange, logout } from "@/lib/auth";
+import { isAuthenticated, logout } from "@/lib/auth";
 import ImageUploader from "@/components/ImageUploader";
 import { iconList, iconRegistry } from "@/lib/icons";
 import { projectIconList, projectIconRegistry } from "@/lib/projectIcons";
@@ -50,10 +50,7 @@ export default function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   useEffect(() => {
-    const unsub = onAuthChange((user) => {
-      if (!user) router.push("/dashboard/login");
-    });
-    return () => unsub();
+    if (!isAuthenticated()) router.push("/dashboard/login");
   }, [router]);
 
   useEffect(() => {

@@ -1,27 +1,22 @@
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, User } from "firebase/auth";
-import { getFirebaseApp } from "./firebase";
+const AUTH_KEY = "portfolio_admin";
 
-let auth: ReturnType<typeof getAuth> | null = null;
+export function login(email: string, password: string): Promise<boolean> {
+  const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
+  const adminPassword = process.env.NEXT_PUBLIC_ADMIN_PASSWORD;
 
-function getAuthInstance() {
-  if (!auth) {
-    auth = getAuth(getFirebaseApp());
+  if (email === adminEmail && password === adminPassword) {
+    localStorage.setItem(AUTH_KEY, "true");
+    return Promise.resolve(true);
   }
-  return auth;
+  return Promise.reject(new Error("Invalid credentials"));
 }
 
-export function login(email: string, password: string) {
-  return signInWithEmailAndPassword(getAuthInstance(), email, password);
+export function logout(): Promise<void> {
+  localStorage.removeItem(AUTH_KEY);
+  return Promise.resolve();
 }
 
-export function logout() {
-  return signOut(getAuthInstance());
-}
-
-export function onAuthChange(callback: (user: User | null) => void) {
-  return onAuthStateChanged(getAuthInstance(), callback);
-}
-
-export function getCurrentUser(): User | null {
-  return getAuthInstance().currentUser;
+export function isAuthenticated(): boolean {
+  if (typeof window === "undefined") return false;
+  return localStorage.getItem(AUTH_KEY) === "true";
 }
