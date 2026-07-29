@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { PortfolioData, Project, Skill, SocialLink, Fact, Highlight } from "@/types";
 import { getDefaultData, fetchPortfolioData, savePortfolioData } from "@/lib/data";
@@ -16,7 +16,7 @@ import SortableList from "@/components/dashboard/DnDSortable";
 import {
   LogOut, Plus, Trash2, Edit3, Menu,
   User, Globe, Award, Wrench, FileText, Folder, Mail,
-  ChevronLeft,
+  ChevronLeft, Upload,
 } from "lucide-react";
 
 const tabs = [
@@ -67,10 +67,12 @@ export default function DashboardPage() {
     });
   }, []);
 
-  const persist = useCallback((newData: PortfolioData) => {
+  const persist = useCallback(async (newData: PortfolioData) => {
     setData(newData);
-    localStorage.setItem("portfolio_data", JSON.stringify(newData));
-    savePortfolioData(newData);
+    const stamped = { ...newData, _timestamp: Date.now() };
+    localStorage.setItem("portfolio_data", JSON.stringify(stamped));
+    const ok = await savePortfolioData(newData);
+    if (!ok) showToast("error", "Failed to save to Firebase — check your connection");
   }, []);
 
   const update = useCallback(<K extends keyof PortfolioData>(section: K, value: PortfolioData[K]) => {
@@ -169,6 +171,48 @@ export default function DashboardPage() {
 
 /* ─────── Personal ─────── */
 
+function CvUploader({ value, onChange }: { value: string; onChange: (url: string) => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const uploading = useRef(false);
+
+  const uploadToCloudinary = async (file: File) => {
+    if (uploading.current) return;
+    uploading.current = true;
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "");
+    try {
+      const res = await fetch(
+        `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`,
+        { method: "POST", body: formData }
+      );
+      const data = await res.json();
+      if (data.secure_url) onChange(data.secure_url);
+    } catch {
+      showToast("error", "CV upload failed");
+    } finally {
+      uploading.current = false;
+    }
+  };
+
+  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) uploadToCloudinary(file);
+    e.target.value = "";
+  };
+
+  return (
+    <div className="flex gap-2">
+      <input type="text" value={value} onChange={(e) => onChange(e.target.value)} placeholder="CV URL or upload..." className="flex-1 px-3 py-2 rounded-lg border text-sm outline-none transition-all focus:ring-2 focus:ring-blue-500/30" style={{ background: "var(--background)", borderColor: "var(--border)", color: "var(--text-primary)" }} />
+      <button type="button" onClick={() => inputRef.current?.click()} className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-white text-xs font-medium btn-primary">
+        <Upload size={14} />
+        Upload CV
+      </button>
+      <input ref={inputRef} type="file" accept=".pdf" onChange={handleFile} className="hidden" />
+    </div>
+  );
+}
+
 function PersonalSection({ data, persist }: { data: PortfolioData; persist: (d: PortfolioData) => void }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ ...data.personal, subtitle: data.personal.subtitle.join(", ") });
@@ -189,16 +233,22 @@ function PersonalSection({ data, persist }: { data: PortfolioData; persist: (d: 
         {data.personal.profileImage && (
           <img src={data.personal.profileImage} alt="" className="w-16 h-16 rounded-lg object-cover mt-2" />
         )}
+        {data.personal.cvUrl && (
+          <p><strong style={{ color: "var(--text-primary)" }}>CV:</strong> <a href={data.personal.cvUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline text-xs">View CV</a></p>
+        )}
       </div>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Edit Personal Info">
         <div className="space-y-4">
           <ImageUploader value={form.profileImage} onChange={(url) => setForm((f) => ({ ...f, profileImage: url }))} label="Profile Image" />
-          {[{key:"name"}, {key:"title"}, {key:"email"}, {key:"phone"}, {key:"location"}, {key:"birthday"}, {key:"degree"}, {key:"freelance", label:"Working Remotely"}, {key:"cvUrl", label:"CV URL"}, {key:"education"}, {key:"role"}].map(({key, label}) => (
+          {[{key:"name"}, {key:"title"}, {key:"email"}, {key:"phone"}, {key:"location"}, {key:"birthday"}, {key:"degree"}, {key:"freelance", label:"Working Remotely"}, {key:"education"}, {key:"role"}].map(({key, label}) => (
             <Field key={key} label={label || key.charAt(0).toUpperCase() + key.slice(1)}>
               <input type="text" value={(form as any)[key] || ""} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} className="input" />
             </Field>
           ))}
+          <Field label="CV URL">
+            <CvUploader value={form.cvUrl} onChange={(url) => setForm((f) => ({ ...f, cvUrl: url }))} />
+          </Field>
           <Field label="Bio">
             <textarea value={form.bio} onChange={(e) => setForm((f) => ({ ...f, bio: e.target.value }))} rows={3} className="input" />
           </Field>

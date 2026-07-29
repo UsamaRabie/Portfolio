@@ -17,14 +17,27 @@ export default function Home() {
 
   useEffect(() => {
     fetchPortfolioData().then((apiData) => {
-      if (apiData) {
-        setData(apiData);
-        localStorage.setItem("portfolio_data", JSON.stringify(apiData));
+      let localData: any = null;
+      try {
+        const raw = localStorage.getItem("portfolio_data");
+        localData = raw ? JSON.parse(raw) : null;
+      } catch { /* ignore */ }
+
+      const localTs: number = localData?._timestamp || 0;
+      const recent = Date.now() - localTs < 120000;
+
+      let useData: any;
+      if (apiData && (!localData || !recent)) {
+        useData = apiData;
+      } else if (localData) {
+        useData = localData;
       } else {
-        const saved = localStorage.getItem("portfolio_data");
-        if (saved) {
-          try { setData(JSON.parse(saved)); } catch { /* ignore */ }
-        }
+        useData = apiData;
+      }
+
+      if (useData) {
+        setData(useData);
+        localStorage.setItem("portfolio_data", JSON.stringify(useData));
       }
     });
   }, []);
