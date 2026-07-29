@@ -38,7 +38,8 @@ export async function fetchPortfolioData(): Promise<PortfolioData | null> {
     const snap = await get(ref(db, DATA_PATH));
     if (snap.exists()) return snap.val() as PortfolioData;
     return null;
-  } catch {
+  } catch (err) {
+    console.error("fetchPortfolioData error:", err);
     return null;
   }
 }
@@ -48,7 +49,8 @@ export async function savePortfolioData(data: PortfolioData): Promise<boolean> {
     const db = getDb();
     await set(ref(db, DATA_PATH), data);
     return true;
-  } catch {
+  } catch (err) {
+    console.error("savePortfolioData error:", err);
     return false;
   }
 }
