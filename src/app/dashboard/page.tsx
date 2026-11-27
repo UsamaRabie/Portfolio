@@ -915,6 +915,7 @@ function ProjectsSection({ data, update }: any) {
               <p className="text-xs" style={{ color: "var(--muted)" }}>{form.category}</p>
             </div>
           </div>
+          <ImageUploader value={form.image || ""} onChange={(url) => setForm((f) => ({ ...f, image: url }))} label="Project Image" />
 
           <Field label="Icon">
             <div className="grid grid-cols-8 gap-1.5 max-h-48 overflow-y-auto p-2 rounded-xl border" style={{ borderColor: "var(--border)" }}>
