@@ -55,7 +55,7 @@ export default function About({
           <p>{bio}</p>
         </div>
 
-        <div className="grid lg:grid-cols-5 gap-14 items-start mb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-14 items-start mb-24">
           <div className="lg:col-span-2">
             <div className="relative">
               <div className="absolute inset-0 rounded-2xl" style={{ background: "linear-gradient(135deg, var(--primary), var(--secondary))", padding: "2px" }}>
@@ -88,7 +88,7 @@ export default function About({
               )}
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {infoItems.map(({ label, key, icon: Icon }) => (
                 <div
                   key={key}
