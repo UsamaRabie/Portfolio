@@ -137,28 +137,6 @@ export default function Portfolio({ projects }: PortfolioProps) {
               >
                 <div className="aspect-video flex items-center justify-center relative overflow-hidden" style={{ background: "var(--card)" }}>
                   <ProjectIcon project={project} />
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-end justify-center pb-4 gap-2" style={{ background: "linear-gradient(180deg, transparent, rgba(46, 139, 122, 0.9))" }}>
-                    {hasUrl(project.demoUrl) && (
-                      <a
-                        href={project.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/20 backdrop-blur-sm text-white text-xs font-medium hover:bg-white/30 transition-all"
-                      >
-                        <ExternalLink size={13} /> Live Demo
-                      </a>
-                    )}
-                    {hasUrl(project.githubUrl) && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/20 backdrop-blur-sm text-white text-xs font-medium hover:bg-white/30 transition-all"
-                      >
-                        <GitBranch size={13} /> Source
-                      </a>
-                    )}
-                  </div>
                   {project.pinned && (
                     <div className="absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center" style={{ background: "var(--primary)" }}>
                       <Pin size={12} className="text-white" />
