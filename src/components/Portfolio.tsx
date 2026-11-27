@@ -15,6 +15,7 @@ function hasUrl(url?: string) {
 
 function ProjectIcon({ project }: { project: Project }) {
   const IconComponent = project.icon ? projectIconRegistry[project.icon] : null;
+  if (project.image) return <img src={project.image} alt={project.title} className="absolute inset-0 w-full h-full object-cover" />;
   if (IconComponent) return <IconComponent size={48} style={{ color: "var(--primary)", opacity: 0.4 }} />;
   return (
     <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-xl font-bold" style={{ background: "var(--primary-light)", color: "var(--primary)" }}>
@@ -48,7 +49,7 @@ export default function Portfolio({ projects }: PortfolioProps) {
               className="rounded-2xl overflow-hidden grid md:grid-cols-5 card-hover"
               style={{ background: "var(--card)", border: "1px solid var(--border)", boxShadow: "var(--shadow-md)" }}
             >
-              <div className="md:col-span-2 aspect-video md:aspect-auto flex items-center justify-center p-10" style={{ background: "var(--surface)" }}>
+              <div className="md:col-span-2 aspect-video md:aspect-auto flex items-center justify-center p-10 relative overflow-hidden" style={{ background: "var(--surface)" }}>
                 <ProjectIcon project={featured} />
               </div>
               <div className="md:col-span-3 p-6 md:p-8 flex flex-col justify-center">
