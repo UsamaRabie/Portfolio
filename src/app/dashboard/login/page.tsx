@@ -4,7 +4,7 @@ import { useState, FormEvent, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Lock, LogIn } from "lucide-react";
-import { login, isAuthenticated } from "@/lib/auth";
+import { login, subscribeAuth } from "@/lib/auth";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -14,9 +14,10 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (isAuthenticated()) {
-      router.replace("/dashboard");
-    }
+    const unsubscribe = subscribeAuth((user) => {
+      if (user) router.replace("/dashboard");
+    });
+    return () => unsubscribe();
   }, [router]);
 
   const handleSubmit = async (e: FormEvent) => {
