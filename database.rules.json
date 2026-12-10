@@ -2,7 +2,7 @@
   "rules": {
     "portfolio": {
       ".read": true,
-      ".write": "auth != null"
+      ".write": "auth != null && auth.uid === '8ldYk2RbpEUuIgLBxOlcvdUb9Gk1'"
     }
   }
 }

@@ -1,22 +1,24 @@
-const AUTH_KEY = "portfolio_admin";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  User,
+} from "firebase/auth";
+import { getFirebaseApp } from "./firebase";
 
-export function login(email: string, password: string): Promise<boolean> {
-  const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
-  const adminPassword = process.env.NEXT_PUBLIC_ADMIN_PASSWORD;
+function auth() {
+  return getAuth(getFirebaseApp());
+}
 
-  if (email === adminEmail && password === adminPassword) {
-    localStorage.setItem(AUTH_KEY, "true");
-    return Promise.resolve(true);
-  }
-  return Promise.reject(new Error("Invalid credentials"));
+export function login(email: string, password: string): Promise<void> {
+  return signInWithEmailAndPassword(auth(), email, password).then(() => undefined);
 }
 
 export function logout(): Promise<void> {
-  localStorage.removeItem(AUTH_KEY);
-  return Promise.resolve();
+  return signOut(auth());
 }
 
-export function isAuthenticated(): boolean {
-  if (typeof window === "undefined") return false;
-  return localStorage.getItem(AUTH_KEY) === "true";
+export function subscribeAuth(callback: (user: User | null) => void) {
+  return onAuthStateChanged(auth(), callback);
 }

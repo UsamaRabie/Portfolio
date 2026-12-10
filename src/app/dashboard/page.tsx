@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { PortfolioData, Project, Skill, SocialLink, Fact, Highlight } from "@/types";
 import { getDefaultData, fetchPortfolioData, savePortfolioData } from "@/lib/data";
-import { isAuthenticated, logout } from "@/lib/auth";
+import { logout, subscribeAuth } from "@/lib/auth";
 import ImageUploader from "@/components/ImageUploader";
 import { iconList, iconRegistry } from "@/lib/icons";
 import { projectIconList, projectIconRegistry } from "@/lib/projectIcons";
@@ -50,7 +50,10 @@ export default function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   useEffect(() => {
-    if (!isAuthenticated()) router.push("/dashboard/login");
+    const unsubscribe = subscribeAuth((user) => {
+      if (!user) router.push("/dashboard/login");
+    });
+    return () => unsubscribe();
   }, [router]);
 
   useEffect(() => {
@@ -1088,4 +1091,4 @@ function AddBtn({ label, onClick }: { label: string; onClick: () => void }) {
       {label}
     </button>
   );
-}
+                            }
