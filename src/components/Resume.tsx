@@ -21,7 +21,7 @@ export default function Resume({ resume }: ResumeProps) {
             My <span className="gradient-text">Resume</span>
           </h2>
           <div className="section-divider" />
-          <p>Full-stack developer (MERN) who has built and shipped real projects for 7 clients and trained 200+ students.</p>
+          <p>Full Stack Developer who has built and shipped real projects for 7 clients and trained 200+ students.</p>
         </div>
 
         {resume.summary.items.length > 0 && (

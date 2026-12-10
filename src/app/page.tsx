@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { PortfolioData } from "@/types";
 import { getDefaultData, fetchPortfolioData } from "@/lib/data";
+import snapshot from "@/data/portfolio-snapshot.json";
 import Sidebar from "@/components/Sidebar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
@@ -12,8 +13,29 @@ import Portfolio from "@/components/Portfolio";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
+// The build bakes the live content into the page (scripts/snapshot-data.mjs) so the
+// first paint shows the real cards instead of an empty shell. Merge it over the
+// defaults so a missing or partial snapshot can never break rendering.
+function withDefaults(raw: unknown): PortfolioData {
+  const base = getDefaultData();
+  if (!raw || typeof raw !== "object") return base;
+  const r = raw as Partial<PortfolioData>;
+  const resume = (r.resume || {}) as Partial<PortfolioData["resume"]>;
+  return {
+    ...base,
+    ...r,
+    personal: { ...base.personal, ...(r.personal || {}) },
+    contact: { ...base.contact, ...(r.contact || {}) },
+    resume: {
+      summary: { ...base.resume.summary, ...(resume.summary || {}) },
+      education: { ...base.resume.education, ...(resume.education || {}) },
+      experience: { ...base.resume.experience, ...(resume.experience || {}) },
+    },
+  };
+}
+
 export default function Home() {
-  const [data, setData] = useState<PortfolioData>(getDefaultData());
+  const [data, setData] = useState<PortfolioData>(() => withDefaults(snapshot));
 
   useEffect(() => {
     fetchPortfolioData().then((apiData) => {

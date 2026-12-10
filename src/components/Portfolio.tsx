@@ -13,9 +13,26 @@ function hasUrl(url?: string) {
   return url && url !== "#" && url.length > 0;
 }
 
-function ProjectIcon({ project }: { project: Project }) {
+// Card thumbnails are stored as full-size Cloudinary uploads. Ask Cloudinary for a
+// right-sized, auto-formatted copy instead of shipping the original, so a phone does
+// not have to pull megabytes of PNG before the work section shows up.
+function cloudinaryImage(src: string, width: number) {
+  if (!src.includes("res.cloudinary.com") || !src.includes("/image/upload/")) return src;
+  return src.replace("/image/upload/", `/image/upload/f_auto,q_auto,w_${width},c_limit/`);
+}
+
+function ProjectIcon({ project, eager = false }: { project: Project; eager?: boolean }) {
   const IconComponent = project.icon ? projectIconRegistry[project.icon] : null;
-  if (project.image) return <img src={project.image} alt={project.title} className="absolute inset-0 w-full h-full object-cover" />;
+  if (project.image)
+    return (
+      <img
+        src={cloudinaryImage(project.image, eager ? 1200 : 800)}
+        alt={project.title}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+    );
   if (IconComponent) return <IconComponent size={48} style={{ color: "var(--primary)", opacity: 0.4 }} />;
   return (
     <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-xl font-bold" style={{ background: "var(--primary-light)", color: "var(--primary)" }}>
@@ -50,7 +67,7 @@ export default function Portfolio({ projects }: PortfolioProps) {
               style={{ background: "var(--card)", border: "1px solid var(--border)", boxShadow: "var(--shadow-md)" }}
             >
               <div className="md:col-span-2 aspect-video md:aspect-auto flex items-center justify-center p-10 relative overflow-hidden" style={{ background: "var(--surface)" }}>
-                <ProjectIcon project={featured} />
+                <ProjectIcon project={featured} eager />
               </div>
               <div className="md:col-span-3 p-6 md:p-8 flex flex-col justify-center">
                 <div className="flex items-center gap-2 mb-2">
