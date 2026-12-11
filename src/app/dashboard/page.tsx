@@ -845,8 +845,8 @@ function ResumeSection({ data, update }: any) {
               <Field label="Institution">
                 <input type="text" value={form?.institution || ""} onChange={(e) => setForm((f: any) => ({ ...f, institution: e.target.value }))} className="input" />
               </Field>
-              <Field label="Description (comma separated)">
-                <input type="text" value={(form?.description || []).join(", ")} onChange={(e) => setForm((f: any) => ({ ...f, description: e.target.value.split(", ").filter(Boolean) }))} className="input" />
+              <Field label="Description (one bullet per line)">
+                <textarea rows={6} value={(form?.description || []).join("\n")} onChange={(e) => setForm((f: any) => ({ ...f, description: e.target.value.split("\n").map((line: string) => line.trim()).filter(Boolean) }))} className="input" />
               </Field>
             </>
           )}

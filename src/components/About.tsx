@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Calendar, Phone, MapPin, Mail, GraduationCap, Briefcase,
+  Phone, MapPin, Mail, GraduationCap, Briefcase,
   Download, Code2, BookOpen, Award, Users, Globe, Languages,
 } from "lucide-react";
 import { Fact, SocialLink } from "@/types";
@@ -31,7 +31,6 @@ const factIcons: Record<string, React.ElementType> = {
 };
 
 const infoItems = [
-  { label: "Birthday", key: "birthday", icon: Calendar },
   { label: "Phone", key: "phone", icon: Phone },
   { label: "Location", key: "location", icon: MapPin },
   { label: "Email", key: "email", icon: Mail },
@@ -40,9 +39,9 @@ const infoItems = [
 ];
 
 export default function About({
-  title, bio, email, phone, location, birthday, degree, freelance, name, profileImage, activities, facts, cvUrl, social, education, languages, role,
+  title, bio, email, phone, location, degree, freelance, name, profileImage, activities, facts, cvUrl, social, education, languages, role,
 }: AboutProps) {
-  const infoValues = { email, phone, location, birthday, degree, freelance };
+  const infoValues = { email, phone, location, degree, freelance };
 
   return (
     <section id="about" className="py-24 relative" style={{ background: "var(--surface)" }}>
