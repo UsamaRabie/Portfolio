@@ -100,7 +100,7 @@ export default function About({
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-medium" style={{ color: "var(--muted)" }}>{label}</p>
-                    <p className="text-sm font-semibold truncate" style={{ color: "var(--text-primary)" }}>
+                    <p className="text-sm font-semibold leading-snug break-words" style={{ color: "var(--text-primary)" }}>
                       {infoValues[key as keyof typeof infoValues]}
                     </p>
                   </div>
