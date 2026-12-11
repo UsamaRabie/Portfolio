@@ -67,9 +67,11 @@ export default function Resume({ resume }: ResumeProps) {
                       >
                         <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-l-xl" style={{ background: "var(--primary)" }} />
                         <div className="flex items-center gap-2 mb-3">
+                          {item.period && (
                           <span className="inline-block px-3 py-1 rounded-lg text-xs font-semibold" style={{ background: "var(--primary-light)", color: "var(--primary)" }}>
                             {item.period}
                           </span>
+                          )}
                           {isCurrent(item.period) && (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold" style={{ background: "rgba(79, 157, 105, 0.12)", color: "var(--success)" }}>
                               <Sparkles size={10} /> Current
@@ -117,9 +119,11 @@ export default function Resume({ resume }: ResumeProps) {
                       >
                         <div className="absolute left-0 top-0 bottom-0 w-[3px] rounded-l-xl" style={{ background: "var(--secondary)" }} />
                         <div className="flex items-center gap-2 mb-3">
+                          {item.period && (
                           <span className="inline-block px-3 py-1 rounded-lg text-xs font-semibold" style={{ background: "var(--secondary-light)", color: "var(--secondary)" }}>
                             {item.period}
                           </span>
+                          )}
                           {isCurrent(item.period) && (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold" style={{ background: "rgba(79, 157, 105, 0.12)", color: "var(--success)" }}>
                               <Sparkles size={10} /> Current
