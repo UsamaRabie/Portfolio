@@ -238,7 +238,7 @@ export default function Portfolio({ projects }: PortfolioProps) {
                         className="flex items-center gap-1 text-xs font-medium"
                         style={{ color: "var(--primary)" }}
                       >
-                        <Play size={12} /> Video
+                        <Play size={12} /> Demo
                       </button>
                     )}
                     {hasUrl(project.demoUrl) && (
