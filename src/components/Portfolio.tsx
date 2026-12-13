@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { ExternalLink, GitBranch, Pin, Calendar } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ExternalLink, GitBranch, Pin, Calendar, Play, X } from "lucide-react";
 import { Project } from "@/types";
 import { projectIconRegistry } from "@/lib/projectIcons";
 
@@ -43,6 +43,20 @@ function ProjectIcon({ project, eager = false }: { project: Project; eager?: boo
 
 export default function Portfolio({ projects }: PortfolioProps) {
   const [filter, setFilter] = useState("all");
+  const [videoProject, setVideoProject] = useState<Project | null>(null);
+
+  useEffect(() => {
+    if (!videoProject) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setVideoProject(null);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [videoProject]);
   const categories = [...new Set(projects.map((p) => p.category))];
   const filtered = filter === "all" ? projects : projects.filter((p) => p.category === filter);
 
@@ -99,6 +113,15 @@ export default function Portfolio({ projects }: PortfolioProps) {
                   </div>
                 )}
                 <div className="flex gap-3">
+                  {hasUrl(featured.videoUrl) && (
+                    <button
+                      type="button"
+                      onClick={() => setVideoProject(featured)}
+                      className="btn-primary text-xs px-4 py-2"
+                    >
+                      <Play size={14} /> Watch Video
+                    </button>
+                  )}
                   {hasUrl(featured.demoUrl) && (
                     <a href={featured.demoUrl} target="_blank" rel="noopener noreferrer" className="btn-primary text-xs px-4 py-2">
                       <ExternalLink size={14} /> Live Demo
@@ -155,6 +178,21 @@ export default function Portfolio({ projects }: PortfolioProps) {
               >
                 <div className="aspect-video flex items-center justify-center relative overflow-hidden" style={{ background: "var(--card)" }}>
                   <ProjectIcon project={project} />
+                  {hasUrl(project.videoUrl) && (
+                    <button
+                      type="button"
+                      onClick={() => setVideoProject(project)}
+                      aria-label={`Play the ${project.title} walkthrough`}
+                      className="absolute inset-0 flex items-center justify-center group/play"
+                    >
+                      <span
+                        className="w-12 h-12 rounded-full flex items-center justify-center transition-transform duration-200 group-hover/play:scale-110"
+                        style={{ background: "rgba(0,0,0,0.55)" }}
+                      >
+                        <Play size={18} className="text-white" fill="currentColor" />
+                      </span>
+                    </button>
+                  )}
                   {project.pinned && (
                     <div className="absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center" style={{ background: "var(--primary)" }}>
                       <Pin size={12} className="text-white" />
@@ -193,6 +231,16 @@ export default function Portfolio({ projects }: PortfolioProps) {
                     </div>
                   )}
                   <div className="flex gap-2 mt-3">
+                    {hasUrl(project.videoUrl) && (
+                      <button
+                        type="button"
+                        onClick={() => setVideoProject(project)}
+                        className="flex items-center gap-1 text-xs font-medium"
+                        style={{ color: "var(--primary)" }}
+                      >
+                        <Play size={12} /> Video
+                      </button>
+                    )}
                     {hasUrl(project.demoUrl) && (
                       <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs font-medium" style={{ color: "var(--primary)" }}>
                         <ExternalLink size={12} /> Demo
@@ -216,6 +264,41 @@ export default function Portfolio({ projects }: PortfolioProps) {
           </p>
         )}
       </div>
+
+      {videoProject && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${videoProject.title} walkthrough`}
+        >
+          <div className="absolute inset-0 bg-black/80" onClick={() => setVideoProject(null)} />
+          <div className="relative w-full max-w-4xl">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-sm font-semibold text-white">{videoProject.title} · walkthrough</p>
+              <button
+                type="button"
+                onClick={() => setVideoProject(null)}
+                aria-label="Close video"
+                className="p-2 rounded-lg text-white/80 hover:text-white transition-colors"
+                style={{ background: "rgba(255,255,255,0.08)" }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <video
+              key={videoProject.id}
+              src={videoProject.videoUrl}
+              poster={videoProject.image || undefined}
+              controls
+              autoPlay
+              playsInline
+              preload="metadata"
+              className="w-full rounded-xl bg-black max-h-[80vh] aspect-video"
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }

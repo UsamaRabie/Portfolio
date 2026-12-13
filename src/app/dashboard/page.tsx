@@ -949,6 +949,9 @@ function ProjectsSection({ data, update }: any) {
             </div>
           </Field>
 
+          <Field label="Video URL (mp4)">
+            <input type="text" value={form.videoUrl || ""} onChange={(e) => setForm((f) => ({ ...f, videoUrl: e.target.value }))} className="input" placeholder="https://.../demo.mp4" />
+          </Field>
           {["title", "description", "category", "demoUrl", "githubUrl", "year", "status"].map((field) => (
             <Field key={field} label={field.charAt(0).toUpperCase() + field.slice(1)}>
               <input type="text" value={(form as any)[field] || ""} onChange={(e) => setForm((f) => ({ ...f, [field]: e.target.value }))} className="input" />

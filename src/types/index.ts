@@ -42,6 +42,7 @@ export interface Project {
   category: string;
   demoUrl: string;
   githubUrl: string;
+  videoUrl?: string;
   icon?: string;
   technologies?: string[];
   pinned?: boolean;
